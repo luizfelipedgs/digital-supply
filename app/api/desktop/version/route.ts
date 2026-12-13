@@ -5,14 +5,15 @@ export const revalidate = 0;
 
 export async function GET() {
   const versionData = {
-    version: "2.6.2",
-    release_date: "2026-11-27",
+    version: "2.7.0",
+    release_date: "2026-12-13",
     app_name: "Central DGS",
     release_notes: [
-      "Radar Viral Oficial Definitivo: Capas 100% reais, originais e autênticas sem repetição.",
-      "Scraper Nativo Autônomo para Instagram Reels: Busca por qualquer palavra-chave ou @perfil com extração direta.",
-      "Scraper Nativo para TikTok: Coleta de vídeos verticais reais independente de quotas ou limites de API.",
-      "Inicialização Blindada: Resolução automática de caminhos dinâmicos em C:\\Central_DGS sem falhas de disco."
+      "Estúdios DGS - Páginas & Marca: Cadastre suas páginas, @, logotipo, paleta, fontes e voz para manter consistência visual e de texto.",
+      "Frases Studio: Crie cards 4:5 (pretos, brancos ou com foto), gere em lote, extraia frases de prints via IA, converta em Reels 9:16 e agende.",
+      "Reels Studio (em ajustes finais): Editor vertical 9:16 com modelos, legenda gancho no topo e integração direta com biblioteca e Radar.",
+      "Carrossel Studio (em ajustes finais): Geração estruturada de carrosséis em lote/único e edição de slides com suporte a Gemini IA.",
+      "Pastas & Bot do Telegram 24h: Organize projetos em pastas e envie cards, carrosséis e vídeos direto para o seu Telegram em segundos."
     ],
     download_url: "https://digitalsupply.pro/downloads/Launcher_Central_DGS.exe",
     launcher_url: "https://digitalsupply.pro/downloads/Launcher_Central_DGS.exe",

@@ -1,15 +1,13 @@
 {
-  "version": "2.6.2",
-  "release_date": "2026-11-27",
+  "version": "2.7.0",
+  "release_date": "2026-12-13",
   "app_name": "Central DGS",
   "release_notes": [
-    "Radar Viral DGS Oficial: Novo garimpador inteligente de vídeos virais e tendências no TikTok e Instagram Reels.",
-    "Busca por Perfil (@) Integrada: Minere os conteúdos mais assistidos e com maior engajamento diretamente de qualquer perfil.",
-    "Extração de Capas e Métricas Reais: Visualize capas originais, número exato de views, curtidas e comentários.",
-    "Player Fluido sem Travamentos: Reprodução em alta performance com suporte nativo a streaming contínuo.",
-    "Expansão de Descrição Completa: Leia e copie a legenda completa e todas as hashtags do vídeo com 1 clique.",
-    "Biblioteca de Inspirações: Salve e organize seus vídeos de referência com marcação verde visual instantânea.",
-    "Download em Alta Resolução: Baixe qualquer vídeo viral sem marca d'água direto para o seu computador."
+    "Estúdios DGS - Páginas & Marca: Cadastre suas páginas, @, logotipo, paleta, fontes e voz para manter consistência visual e de texto.",
+    "Frases Studio: Crie cards 4:5 (pretos, brancos ou com foto), gere em lote, extraia frases de prints via IA, converta em Reels 9:16 e agende.",
+    "Reels Studio (em ajustes finais): Editor vertical 9:16 com modelos, legenda gancho no topo e integração direta com biblioteca e Radar.",
+    "Carrossel Studio (em ajustes finais): Geração estruturada de carrosséis em lote/único e edição de slides com suporte a Gemini IA.",
+    "Pastas & Bot do Telegram 24h: Organize projetos em pastas e envie cards, carrosséis e vídeos direto para o seu Telegram em segundos."
   ],
   "download_url": "https://digitalsupply.pro/downloads/Launcher_Central_DGS.exe",
   "launcher_url": "https://digitalsupply.pro/downloads/Launcher_Central_DGS.exe",
