@@ -467,10 +467,19 @@ export async function runCloudManychatPoll(
   const cutoffMinutes = Math.max(1, Math.min(120, Number(opts?.cutoffMinutes ?? 15)));
   const cutoffMs = Date.now() - cutoffMinutes * 60_000;
 
-  const [{ data: flowRows }, { data: accRows }] = await Promise.all([
+  const [{ data: flowRows, error: flowErr }, { data: accRows, error: accErr }] = await Promise.all([
     supabase.from("adm_manychat_flows").select("*").eq("is_active", true),
-    supabase.from("adm_manychat_accounts").select("*").eq("is_active", true),
+    supabase.from("adm_manychat_accounts").select("*"),
   ]);
+
+  if (flowErr || accErr) {
+    return {
+      checked_accounts: 0,
+      checked_flows: 0,
+      triggered: 0,
+      errors: [flowErr?.message, accErr?.message].filter(Boolean) as string[],
+    };
+  }
 
   const activeFlows = (flowRows || []) as FlowRow[];
   const activeAccounts = (accRows || []) as AccountRow[];
