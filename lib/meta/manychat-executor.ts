@@ -37,6 +37,7 @@ export type FlowRow = {
   target_media_id: string;
   keywords: string;
   match_mode: string;
+  repeat_mode?: string | null;
   nodes_json: FlowNode[];
   edges_json: FlowEdge[];
   trigger_count: number;
@@ -387,6 +388,48 @@ export async function resolveIgUsername(acc: AccountRow, igUserId: string): Prom
 }
 
 /**
+ * Checks if the same IG user already received this flow within its configured repeat window
+ * (`once` = never re-send, `24h`, `7d`, or `always` = re-send on every distinct comment/DM).
+ */
+async function hasUserRecentExecution(
+  supabase: ReturnType<typeof createAdminClient>,
+  flow: FlowRow,
+  eventType: string,
+  igUserId: string,
+  igUsername: string
+): Promise<boolean> {
+  if (eventType !== "comment" && eventType !== "dm") return false;
+  const repeatMode = String(flow.repeat_mode || "once").trim().toLowerCase();
+  if (repeatMode === "always") return false;
+
+  const uid = String(igUserId || "").trim();
+  const uname = String(igUsername || "").replace(/^@/, "").trim().toLowerCase();
+  if (!uid && !uname) return false;
+
+  let q = supabase
+    .from("adm_manychat_executions")
+    .select("id")
+    .eq("local_flow_id", flow.local_flow_id)
+    .in("event_type", ["comment", "dm"])
+    .in("status", ["success", "processing", "partial_error"])
+    .limit(1);
+
+  if (uid) {
+    q = q.eq("ig_user_id", uid);
+  } else {
+    q = q.ilike("ig_username", uname);
+  }
+
+  if (repeatMode === "24h" || repeatMode === "7d") {
+    const hours = repeatMode === "7d" ? 24 * 7 : 24;
+    q = q.gte("created_at", new Date(Date.now() - hours * 3_600_000).toISOString());
+  }
+
+  const { data } = await q;
+  return Boolean(data && data.length > 0);
+}
+
+/**
  * Atomically claims `(local_flow_id, external_event_id)` before touching the Meta API
  * so concurrent webhook + poller runs can never double-reply to the same comment/DM.
  */
@@ -404,6 +447,10 @@ export async function claimAndExecuteFlow(
   startNodeId?: string
 ): Promise<{ claimed: boolean; status?: string; error?: string }> {
   if (!externalEventId) return { claimed: false };
+
+  if (await hasUserRecentExecution(supabase, flow, eventType, igUserId, igUsername)) {
+    return { claimed: false };
+  }
 
   const { data: inserted, error: insertErr } = await supabase
     .from("adm_manychat_executions")
@@ -505,6 +552,7 @@ export async function runCloudManychatPoll(
 
   let triggered = 0;
   const errors: string[] = [];
+  const seenFlowUsers = new Set<string>();
 
   for (const [metaAccountId, accFlows] of flowsByAccount.entries()) {
     const acc = accById.get(metaAccountId)!;
@@ -591,6 +639,10 @@ export async function runCloudManychatPoll(
                 const mode = flow.trigger_type === "comment_any" ? "any" : flow.match_mode || "contains";
                 if (!matchesKeywords(text, flow.keywords || "", mode)) continue;
 
+                const repeatMode = String(flow.repeat_mode || "once").toLowerCase();
+                const userKey = `${flow.local_flow_id}:${fromId || fromUser.toLowerCase()}`;
+                if (repeatMode !== "always" && userKey && seenFlowUsers.has(userKey)) continue;
+
                 const ctx = {
                   event_type: "comment",
                   comment_id: cid,
@@ -611,6 +663,9 @@ export async function runCloudManychatPoll(
                   text,
                   ctx
                 );
+                if (userKey && repeatMode !== "always") {
+                  seenFlowUsers.add(userKey);
+                }
                 if (outcome.claimed) {
                   triggered++;
                   if (outcome.error) errors.push(`${flow.name}: ${outcome.error}`);
