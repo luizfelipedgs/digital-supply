@@ -4,7 +4,7 @@ import { createAdminClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
-const SIGNING_SECRET = process.env.META_APP_SECRET || "2f2df33685ba9c35226efe91f1d38658";
+const SIGNING_SECRET = process.env.META_APP_SECRET || "00254c3b4d960fa65798d39cfd5ca954";
 
 function verifySignedAdmHeader(rawBody: string, tsHeader: string | null, sigHeader: string | null): boolean {
   if (!tsHeader || !sigHeader || !SIGNING_SECRET) return false;
