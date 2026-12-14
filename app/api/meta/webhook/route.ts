@@ -432,19 +432,40 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const rawBody = await req.text();
   const sig = req.headers.get("x-hub-signature-256");
-  if (!verifyHubSignature(rawBody, sig)) {
-    return NextResponse.json({ error: "Assinatura X-Hub-Signature-256 inválida" }, { status: 401 });
-  }
+  const sigOk = verifyHubSignature(rawBody, sig);
 
-  let payload: any;
+  let payload: any = {};
+  let parseOk = true;
   try {
     payload = JSON.parse(rawBody);
   } catch {
-    return NextResponse.json({ error: "JSON inválido" }, { status: 400 });
+    parseOk = false;
   }
 
   const supabase = createAdminClient();
-  const entries: any[] = Array.isArray(payload.entry) ? payload.entry : [];
+  const entries: any[] = parseOk && Array.isArray(payload.entry) ? payload.entry : [];
+  const entryIds = entries.map((e) => String(e?.id || "")).filter(Boolean).join(",");
+
+  // Registra chegada do webhook para diagnóstico ADM
+  try {
+    await supabase.from("adm_manychat_webhook_logs").insert({
+      signature_valid: sigOk,
+      object_type: String(payload?.object || ""),
+      entry_ids: entryIds,
+      summary: !sigOk ? "sig_invalid" : !parseOk ? "json_invalid" : "received",
+      raw_payload: parseOk ? payload : { raw: rawBody.slice(0, 1000) },
+    });
+  } catch {
+    // non-fatal
+  }
+
+  if (!sigOk) {
+    return NextResponse.json({ error: "Assinatura X-Hub-Signature-256 inválida" }, { status: 401 });
+  }
+  if (!parseOk) {
+    return NextResponse.json({ error: "JSON inválido" }, { status: 400 });
+  }
+
   let processed = 0;
 
   for (const entry of entries) {
