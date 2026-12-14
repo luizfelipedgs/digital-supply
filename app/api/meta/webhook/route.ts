@@ -8,7 +8,7 @@ export const maxDuration = 60;
 
 const GRAPH_VERSION = "v21.0";
 const VERIFY_TOKEN = process.env.META_WEBHOOK_VERIFY_TOKEN || "dgs_manychat_2026_adm";
-const META_APP_SECRET = process.env.META_APP_SECRET || "00254c3b4d960fa65798d39cfd5ca954";
+const META_APP_SECRET = process.env.META_APP_SECRET || "2b990df24d1437680d94895ff763ad16";
 
 type FlowNode = {
   id: string;

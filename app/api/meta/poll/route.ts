@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 const WORKER_SECRET = process.env.DGS_CLOUD_WORKER_SECRET || "dgs_cloud_worker_24h_secret_key_2026";
-const META_APP_SECRET = process.env.META_APP_SECRET || "00254c3b4d960fa65798d39cfd5ca954";
+const META_APP_SECRET = process.env.META_APP_SECRET || "2b990df24d1437680d94895ff763ad16";
 
 function isAuthorized(req: NextRequest): boolean {
   const auth = req.headers.get("authorization") || "";
