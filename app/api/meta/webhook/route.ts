@@ -1,6 +1,7 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/server";
+import { claimAndExecuteFlow, type AccountRow as SharedAccountRow, type FlowRow as SharedFlowRow } from "@/lib/meta/manychat-executor";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -514,14 +515,6 @@ export async function POST(req: NextRequest) {
         const mode = flow.trigger_type === "comment_any" ? "any" : flow.match_mode || "contains";
         if (!matchesKeywords(text, flow.keywords || "", mode)) continue;
 
-        const { data: existing } = await supabase
-          .from("adm_manychat_executions")
-          .select("id")
-          .eq("local_flow_id", flow.local_flow_id)
-          .eq("external_event_id", commentId)
-          .limit(1);
-        if (existing && existing.length > 0) continue;
-
         const ctx = {
           event_type: "comment",
           comment_id: commentId,
@@ -530,9 +523,19 @@ export async function POST(req: NextRequest) {
           username: fromUser || "amigo",
           text,
         };
-        const res = await executeCloudFlow(supabase, flow, acc, ctx);
-        await recordAndBump(supabase, flow, acc, "comment", commentId, mediaId, fromId, fromUser, text, res);
-        processed++;
+        const outcome = await claimAndExecuteFlow(
+          supabase,
+          flow as SharedFlowRow,
+          acc as SharedAccountRow,
+          "comment",
+          commentId,
+          mediaId,
+          fromId,
+          fromUser,
+          text,
+          ctx
+        );
+        if (outcome.claimed) processed++;
       }
     }
 
@@ -587,9 +590,20 @@ export async function POST(req: NextRequest) {
                 username: uname,
                 text: msgText || matchedBtn.title || "",
               };
-              const res = await executeCloudFlow(supabase, branchFlow, acc, ctx, targets[0]);
-              await recordAndBump(supabase, branchFlow, acc, "dm_branch", midMsg, "", senderId, uname, ctx.text, res);
-              processed++;
+              const outcome = await claimAndExecuteFlow(
+                supabase,
+                branchFlow as SharedFlowRow,
+                acc as SharedAccountRow,
+                "dm_branch",
+                midMsg,
+                "",
+                senderId,
+                uname,
+                ctx.text,
+                ctx,
+                targets[0]
+              );
+              if (outcome.claimed) processed++;
               continue;
             }
           }
@@ -604,19 +618,21 @@ export async function POST(req: NextRequest) {
         const mode = flow.trigger_type === "dm_any" ? "any" : flow.match_mode || "contains";
         if (!matchesKeywords(msgText, flow.keywords || "", mode)) continue;
 
-        const { data: existing } = await supabase
-          .from("adm_manychat_executions")
-          .select("id")
-          .eq("local_flow_id", flow.local_flow_id)
-          .eq("external_event_id", midMsg)
-          .limit(1);
-        if (existing && existing.length > 0) continue;
-
         const uname = await resolveIgUsername(acc, senderId);
         const ctx = { event_type: "dm", ig_user_id: senderId, username: uname, text: msgText };
-        const res = await executeCloudFlow(supabase, flow, acc, ctx);
-        await recordAndBump(supabase, flow, acc, "dm", midMsg, "", senderId, uname, msgText, res);
-        processed++;
+        const outcome = await claimAndExecuteFlow(
+          supabase,
+          flow as SharedFlowRow,
+          acc as SharedAccountRow,
+          "dm",
+          midMsg,
+          "",
+          senderId,
+          uname,
+          msgText,
+          ctx
+        );
+        if (outcome.claimed) processed++;
       }
     }
   }
