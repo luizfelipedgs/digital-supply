@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Logo } from "@/components/Logo";
@@ -164,6 +165,29 @@ export default async function BemVindoPage() {
               </div>
             </div>
           </div>
+        </section>
+
+        {/* Card de Conexão Oficial Meta / Instagram (Web) */}
+        <section className="rounded-xl border border-brand/25 bg-brand/[0.04] p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-brand/15 flex items-center justify-center text-brand shrink-0">
+              <LineIcon name="sparkles" size={20} />
+            </div>
+            <div>
+              <div className="text-sm font-semibold text-neutral-100">
+                Conexão Oficial Meta &amp; Instagram (Web OAuth)
+              </div>
+              <div className="text-xs text-neutral-400">
+                Conecte sua Página e Instagram Business pelo navegador para publicar, ver métricas, responder comentários e enviar Directs.
+              </div>
+            </div>
+          </div>
+          <Link
+            href="/bemvindo/meta"
+            className="dgs-btn-primary w-full sm:w-auto px-5 py-2.5 rounded-lg text-xs font-semibold text-center no-underline text-[#080806] shrink-0"
+          >
+            Conectar Instagram / Meta &rarr;
+          </Link>
         </section>
 
         {/* Lembrete de Credenciais */}

@@ -2,6 +2,13 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams.toString();
+  const state = request.nextUrl.searchParams.get("state") || "";
+
+  if (state.startsWith("dgs_web_")) {
+    const webUrl = new URL(`/bemvindo/meta${searchParams ? `?${searchParams}` : ""}`, request.nextUrl.origin);
+    return NextResponse.redirect(webUrl);
+  }
+
   const localTarget = `http://localhost:8787/api/meta/oauth/callback?${searchParams}`;
 
   const html = `<!DOCTYPE html>
