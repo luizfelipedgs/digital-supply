@@ -11,6 +11,9 @@ export const metadata: Metadata = {
     statusBarStyle: "black-translucent",
     title: "DGS",
   },
+  other: {
+    "facebook-domain-verification": "siqlw02mrh1hptogvyvj49jjtc067f",
+  },
 };
 
 export const viewport: Viewport = {
