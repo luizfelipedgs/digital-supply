@@ -86,9 +86,9 @@ export async function GET(req: NextRequest) {
       fetch(
         `${GRAPH_BASE}/${igId}?fields=id,username,name,biography,profile_picture_url,followers_count,follows_count,media_count&access_token=${encodeURIComponent(token)}`
       ).then((r) => r.json()),
-      pageId
+      pageId && pageId !== igId
         ? fetch(
-            `${GRAPH_BASE}/${pageId}?fields=id,name,fan_count,instagram_business_account{id,username}&access_token=${encodeURIComponent(token)}`
+            `${GRAPH_BASE}/${pageId}?fields=id,name,instagram_business_account{id,username}&access_token=${encodeURIComponent(token)}`
           ).then((r) => r.json())
         : Promise.resolve(null),
       fetch(
@@ -271,6 +271,7 @@ export async function POST(req: NextRequest) {
     }
 
     // Fallback via debug_token granular_scopes (Facebook Login for Business)
+    let debugGranularCount = 0;
     if (candidates.length === 0) {
       try {
         const appTok = `${META_APP_ID}|${META_APP_SECRET}`;
@@ -285,17 +286,32 @@ export async function POST(req: NextRequest) {
             granularIds.add(String(tid));
           }
         }
+        debugGranularCount = granularIds.size;
         for (const gid of Array.from(granularIds)) {
+          let resolvedAsPage = false;
           try {
             const gRes = await fetch(
               `${GRAPH_BASE}/${encodeURIComponent(gid)}?fields=${encodeURIComponent(discoveryFields)}&access_token=${encodeURIComponent(longToken)}`
             ).then((r) => r.json());
             const ig = gRes.instagram_business_account || gRes.connected_instagram_account;
             if (ig && ig.id) {
+              resolvedAsPage = true;
               pushCandidate(ig, String(gRes.id || gid), String(gRes.name || ""), String(gRes.access_token || longToken));
             }
           } catch {
-            // ignore non-page target_id
+            // ignore page probe error
+          }
+          if (resolvedAsPage) continue;
+
+          try {
+            const igDirect = await fetch(
+              `${GRAPH_BASE}/${encodeURIComponent(gid)}?fields=id,username,name,profile_picture_url,followers_count,follows_count,media_count&access_token=${encodeURIComponent(longToken)}`
+            ).then((r) => r.json());
+            if (igDirect && igDirect.id && igDirect.username && ("media_count" in igDirect || "followers_count" in igDirect)) {
+              pushCandidate(igDirect, String(dbgData.profile_id || gid), String(igDirect.name || igDirect.username), longToken);
+            }
+          } catch {
+            // ignore direct IG probe error
           }
         }
       } catch {
@@ -355,6 +371,7 @@ export async function POST(req: NextRequest) {
       ok: true,
       pages: pages.map((p) => ({ id: p.id, name: p.name, has_ig: !!p.instagram_business_account })),
       connected_accounts: connectedAccounts,
+      debug_granular_count: debugGranularCount,
     });
   }
 
