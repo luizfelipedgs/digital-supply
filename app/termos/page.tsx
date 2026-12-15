@@ -2,8 +2,8 @@ import React from "react";
 import Link from "next/link";
 
 export const metadata = {
-  title: "Termos de Uso | Digital Supply - Central DGS",
-  description: "Termos de Uso e Condições Gerais do software Central DGS e da Comunidade Digital Supply.",
+  title: "Termos de Uso | Digital Supply - Central DGS Automacao",
+  description: "Termos de Uso e Condições Gerais do software Central DGS / Central DGS Automacao e da Comunidade Digital Supply.",
 };
 
 export default function TermosPage() {
@@ -13,24 +13,25 @@ export default function TermosPage() {
         <Link href="/" className="text-sm text-lime-400 hover:underline flex items-center gap-1 font-medium">
           &larr; Voltar para Digital Supply
         </Link>
-        <span className="text-xs text-gray-400 font-mono">Última atualização: 25 de Novembro de 2026</span>
+        <span className="text-xs text-gray-400 font-mono">Última atualização: 15 de Dezembro de 2026</span>
       </div>
 
       <article className="prose prose-invert max-w-none space-y-6 text-sm leading-relaxed text-gray-300">
         <h1 className="text-3xl font-extrabold text-white tracking-tight mb-2">
-          Termos de Serviço da Central DGS
+          Termos de Serviço — Central DGS Automacao
         </h1>
         <p className="text-gray-400 text-base">
-          Bem-vindo à <strong>Central DGS</strong>, ferramenta de automação e agendamento da <strong>Comunidade Digital Supply</strong>. Ao acessar nossa plataforma ou utilizar a Central DGS, você concorda expressamente com os seguintes termos e condições.
+          Bem-vindo à <strong>Central DGS</strong> / <strong>Central DGS Automacao</strong>, ferramenta de criação, agendamento e automação da <strong>Comunidade Digital Supply</strong>. Ao acessar nossa plataforma ou utilizar o aplicativo, você concorda expressamente com os seguintes termos e condições.
         </p>
 
         <section className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
           <h2 className="text-lg font-bold text-white">1. Objeto e Serviços</h2>
-          <p>A Central DGS é uma plataforma tecnológica projetada para auxiliar criadores de conteúdo, afiliados e membros da comunidade a:</p>
+          <p>A Central DGS Automacao é uma plataforma tecnológica projetada para auxiliar criadores de conteúdo, empresas e membros da comunidade a:</p>
           <ul className="list-disc pl-5 space-y-1">
-            <li>Agendar e publicar vídeos originais em suas contas profissionais no Instagram e redes associadas.</li>
+            <li>Agendar e publicar vídeos, imagens e carrosséis em suas contas profissionais no Instagram e Páginas do Facebook conectadas.</li>
+            <li>Configurar fluxos oficiais de resposta automática a comentários e mensagens no Direct (DM) para atendimento e envio de links solicitados pelos seguidores.</li>
             <li>Consultar métricas de audiência oficiais fornecidas pelas plataformas via API oficial.</li>
-            <li>Gerenciar bibliotecas de vídeos e fluxos de trabalho de clipagem de forma eficiente.</li>
+            <li>Gerenciar bibliotecas de vídeos e fluxos de trabalho de produção de conteúdo de forma eficiente.</li>
           </ul>
         </section>
 
