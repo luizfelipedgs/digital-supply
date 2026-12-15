@@ -310,11 +310,11 @@ export async function POST(req: NextRequest) {
   if (action === "send_dm") {
     const commentId = String(body.comment_id || "").trim();
     const messageText = String(body.message || "").trim();
-    if (!pageId || !commentId || !messageText) {
-      return NextResponse.json({ error: "page_id, comment_id e message obrigatórios" }, { status: 400 });
+    if (!igId || !commentId || !messageText) {
+      return NextResponse.json({ error: "ig_id, comment_id e message obrigatórios" }, { status: 400 });
     }
 
-    const dmRes = await fetch(`${GRAPH_BASE}/${pageId}/messages?access_token=${encodeURIComponent(token)}`, {
+    const dmRes = await fetch(`${GRAPH_BASE}/${encodeURIComponent(igId)}/messages?access_token=${encodeURIComponent(token)}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

@@ -454,7 +454,7 @@ export function MetaConnectClient() {
                 <input
                   type="url"
                   required
-                  placeholder="https://digitalsupply.pro/logo.png"
+                  placeholder="https://digitalsupply.pro/kit3d/vsl-capa.jpg"
                   value={pubMediaUrl}
                   onChange={(e) => setPubMediaUrl(e.target.value)}
                   className="dgs-input text-xs"
