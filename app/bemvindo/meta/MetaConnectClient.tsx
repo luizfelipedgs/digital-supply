@@ -48,6 +48,9 @@ const META_SCOPES = [
   "instagram_manage_messages",
 ].join(",");
 
+const inputClass =
+  "w-full rounded-lg border border-white/15 bg-[#121510] px-3.5 py-2.5 text-xs text-neutral-100 placeholder:text-neutral-500 focus:border-[#9acd32] focus:outline-none";
+
 export function MetaConnectClient() {
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -66,8 +69,8 @@ export function MetaConnectClient() {
   const [comments, setComments] = useState<CommentItem[]>([]);
 
   const [pubMediaType, setPubMediaType] = useState<"IMAGE" | "REELS">("IMAGE");
-  const [pubMediaUrl, setPubMediaUrl] = useState("");
-  const [pubCaption, setPubCaption] = useState("");
+  const [pubMediaUrl, setPubMediaUrl] = useState("https://digitalsupply.pro/kit3d/vsl-capa.jpg");
+  const [pubCaption, setPubCaption] = useState("Post via Central DGS Automacao (Meta Official API)");
 
   const [replyText, setReplyText] = useState<Record<string, string>>({});
   const [dmText, setDmText] = useState<Record<string, string>>({});
@@ -79,7 +82,10 @@ export function MetaConnectClient() {
       const data = await res.json();
       if (res.ok && Array.isArray(data.accounts)) {
         setAccounts(data.accounts);
-        setSelectedId((prev) => prev || data.accounts[0]?.id || "");
+        setSelectedId((prev) => {
+          if (prev && data.accounts.some((a: SocialAccount) => a.id === prev)) return prev;
+          return data.accounts[0]?.id || "";
+        });
       }
     } finally {
       setLoading(false);
@@ -140,13 +146,17 @@ export function MetaConnectClient() {
         .then((data) => {
           if (data.ok) {
             const count = Array.isArray(data.connected_accounts) ? data.connected_accounts.length : 0;
-            setStatusMsg({
-              type: "ok",
-              text:
-                count > 0
-                  ? `Connected ${count} Instagram Business account(s) via Meta OAuth.`
-                  : "Facebook OAuth succeeded, no Instagram Business account linked to selected pages.",
-            });
+            if (count > 0) {
+              setStatusMsg({
+                type: "ok",
+                text: `Connected ${count} Instagram Business account(s) via Meta OAuth.`,
+              });
+            } else {
+              setStatusMsg({
+                type: "err",
+                text: "OAuth concluído, mas nenhuma Página com Instagram Business veio selecionada. Clique em 'Connect with Facebook / Instagram' e selecione suas Páginas em 'Editar configurações'.",
+              });
+            }
           } else {
             setStatusMsg({ type: "err", text: data.error || "Failed to connect Meta account" });
           }
@@ -205,6 +215,30 @@ export function MetaConnectClient() {
     }
   }
 
+  async function handleCleanupExpired() {
+    setBusyMsg("Removing expired/invalid tokens...");
+    try {
+      const res = await fetch("/api/meta/web", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "cleanup_expired" }),
+      }).then((r) => r.json());
+      if (res.ok) {
+        setStatusMsg({
+          type: "ok",
+          text: `Removed ${res.removed || 0} expired account(s).`,
+        });
+        setSelectedId("");
+        setProfileData(null);
+        setMediaList([]);
+        setComments([]);
+        await loadAccounts();
+      }
+    } finally {
+      setBusyMsg(null);
+    }
+  }
+
   async function handlePublish(e: React.FormEvent) {
     e.preventDefault();
     if (!selectedId) return;
@@ -224,8 +258,6 @@ export function MetaConnectClient() {
       }).then((r) => r.json());
       if (res.ok) {
         setStatusMsg({ type: "ok", text: `Published successfully! Media ID: ${res.id}` });
-        setPubMediaUrl("");
-        setPubCaption("");
         await loadAccountDetails(selectedId);
       } else {
         setStatusMsg({ type: "err", text: res.error || "Publish failed" });
@@ -287,9 +319,9 @@ export function MetaConnectClient() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5">
-        <div>
-          <Link href="/bemvindo" className="text-xs text-brand hover:underline no-underline">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-white/10 pb-5">
+        <div className="min-w-0 flex-1">
+          <Link href="/bemvindo" className="text-xs text-[#9acd32] hover:underline no-underline">
             &larr; Voltar / Back to Dashboard
           </Link>
           <h1 className="text-2xl font-bold text-neutral-100 mt-2">
@@ -299,16 +331,28 @@ export function MetaConnectClient() {
             Official Meta Graph API integration for Instagram Business publishing, Insights, Comment Replies, and Direct Messaging.
           </p>
         </div>
-        <button
-          onClick={startMetaOAuth}
-          className="dgs-btn-primary w-auto px-5 py-3 text-sm font-semibold rounded-xl cursor-pointer shrink-0"
-        >
-          Connect with Facebook / Instagram
-        </button>
+        <div className="flex items-center gap-2.5 shrink-0">
+          {accounts.length > 0 && (
+            <button
+              type="button"
+              onClick={handleCleanupExpired}
+              className="rounded-xl border border-white/15 bg-white/[0.04] hover:bg-white/[0.08] px-4 py-3 text-xs font-medium text-neutral-300 cursor-pointer whitespace-nowrap"
+            >
+              Limpar expiradas
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={startMetaOAuth}
+            className="rounded-xl bg-[#9acd32] hover:brightness-110 px-5 py-3 text-sm font-semibold text-[#080806] transition cursor-pointer whitespace-nowrap"
+          >
+            Connect with Facebook / Instagram
+          </button>
+        </div>
       </div>
 
       {busyMsg && (
-        <div className="rounded-xl border border-brand/30 bg-brand/10 px-4 py-3 text-xs text-brand">
+        <div className="rounded-xl border border-[#9acd32]/30 bg-[#9acd32]/10 px-4 py-3 text-xs text-[#9acd32]">
           {busyMsg}
         </div>
       )}
@@ -337,10 +381,10 @@ export function MetaConnectClient() {
         {loading ? (
           <p className="text-xs text-neutral-500">Loading connected accounts...</p>
         ) : accounts.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-white/15 p-6 text-center space-y-3">
+          <div className="rounded-xl border border-dashed border-white/15 p-6 text-center space-y-2">
             <p className="text-sm text-neutral-300">No Instagram Business account connected yet.</p>
             <p className="text-xs text-neutral-500">
-              Click &quot;Connect with Facebook / Instagram&quot; above to authorize Pages, Insights, Publishing, Comments, and Direct Messaging via Meta OAuth.
+              Click &quot;Connect with Facebook / Instagram&quot; above, click &quot;Editar configurações&quot; if needed to select your Facebook Pages + Instagram accounts, and authorize.
             </p>
           </div>
         ) : (
@@ -352,7 +396,7 @@ export function MetaConnectClient() {
                   key={acc.id}
                   onClick={() => setSelectedId(acc.id)}
                   className={`rounded-xl border p-4 cursor-pointer transition-colors flex items-center justify-between gap-3 ${
-                    active ? "border-brand bg-brand/5" : "border-white/10 bg-white/[0.02] hover:border-white/20"
+                    active ? "border-[#9acd32] bg-[#9acd32]/5" : "border-white/10 bg-white/[0.02] hover:border-white/20"
                   }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -406,7 +450,7 @@ export function MetaConnectClient() {
                 </div>
               ) : (
                 <p className="text-xs text-neutral-500">
-                  {profileData?.error?.message || "Select an account to view profile info."}
+                  {profileData?.error?.message || "Select a valid connected account above to view profile info."}
                 </p>
               )}
             </div>
@@ -420,7 +464,7 @@ export function MetaConnectClient() {
                   {insightRows.map((row) => (
                     <div key={row.name} className="rounded-lg bg-white/[0.03] border border-white/5 p-3">
                       <div className="text-[11px] text-neutral-400 truncate">{row.name}</div>
-                      <div className="text-lg font-bold text-brand mt-1">{row.total ?? 0}</div>
+                      <div className="text-lg font-bold text-[#9acd32] mt-1">{row.total ?? 0}</div>
                     </div>
                   ))}
                 </div>
@@ -443,10 +487,10 @@ export function MetaConnectClient() {
                 <select
                   value={pubMediaType}
                   onChange={(e) => setPubMediaType(e.target.value as "IMAGE" | "REELS")}
-                  className="dgs-input text-xs"
+                  className={inputClass}
                 >
-                  <option value="IMAGE">Image (JPG/PNG)</option>
-                  <option value="REELS">Reel (MP4)</option>
+                  <option value="IMAGE" className="bg-[#121510] text-neutral-100">Image (JPG)</option>
+                  <option value="REELS" className="bg-[#121510] text-neutral-100">Reel (MP4)</option>
                 </select>
               </div>
               <div className="sm:col-span-2">
@@ -454,14 +498,16 @@ export function MetaConnectClient() {
                 <input
                   type="url"
                   required
-                  placeholder="https://digitalsupply.pro/kit3d/vsl-capa.jpg"
                   value={pubMediaUrl}
                   onChange={(e) => setPubMediaUrl(e.target.value)}
-                  className="dgs-input text-xs"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <button type="submit" className="dgs-btn-primary w-full py-2.5 text-xs font-semibold rounded-lg cursor-pointer">
+                <button
+                  type="submit"
+                  className="w-full rounded-lg bg-[#9acd32] hover:brightness-110 py-2.5 text-xs font-semibold text-[#080806] cursor-pointer"
+                >
                   Publish Now
                 </button>
               </div>
@@ -469,10 +515,9 @@ export function MetaConnectClient() {
                 <label className="block text-[11px] text-neutral-400 mb-1">Caption</label>
                 <input
                   type="text"
-                  placeholder="Caption for your Instagram post..."
                   value={pubCaption}
                   onChange={(e) => setPubCaption(e.target.value)}
-                  className="dgs-input text-xs"
+                  className={inputClass}
                 />
               </div>
             </form>
@@ -488,10 +533,10 @@ export function MetaConnectClient() {
                 <select
                   value={selectedMediaId}
                   onChange={(e) => setSelectedMediaId(e.target.value)}
-                  className="dgs-input w-full sm:w-64 text-xs"
+                  className={`${inputClass} sm:w-72`}
                 >
                   {mediaList.map((m) => (
-                    <option key={m.id} value={m.id}>
+                    <option key={m.id} value={m.id} className="bg-[#121510] text-neutral-100">
                       {m.media_type} — {(m.caption || m.id).slice(0, 36)} ({m.comments_count ?? 0} comments)
                     </option>
                   ))}
@@ -506,7 +551,7 @@ export function MetaConnectClient() {
                 {comments.map((c) => (
                   <div key={c.id} className="rounded-xl border border-white/10 bg-white/[0.02] p-4 space-y-3">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-brand">@{c.username || "user"}</span>
+                      <span className="text-xs font-semibold text-[#9acd32]">@{c.username || "user"}</span>
                       <span className="text-[11px] text-neutral-500">ID: {c.id}</span>
                     </div>
                     <p className="text-xs text-neutral-200">{c.text}</p>
@@ -518,7 +563,7 @@ export function MetaConnectClient() {
                           placeholder="Public comment reply..."
                           value={replyText[c.id] || ""}
                           onChange={(e) => setReplyText((prev) => ({ ...prev, [c.id]: e.target.value }))}
-                          className="dgs-input text-xs flex-1"
+                          className={inputClass}
                         />
                         <button
                           type="button"
@@ -534,12 +579,12 @@ export function MetaConnectClient() {
                           placeholder="Private Direct Message (DM)..."
                           value={dmText[c.id] || ""}
                           onChange={(e) => setDmText((prev) => ({ ...prev, [c.id]: e.target.value }))}
-                          className="dgs-input text-xs flex-1"
+                          className={inputClass}
                         />
                         <button
                           type="button"
                           onClick={() => handleSendDm(c.id)}
-                          className="px-3 py-2 rounded-lg bg-brand/20 hover:bg-brand/30 text-xs text-brand border border-brand/30 shrink-0 cursor-pointer"
+                          className="px-3 py-2 rounded-lg bg-[#9acd32]/20 hover:bg-[#9acd32]/30 text-xs text-[#9acd32] border border-[#9acd32]/30 shrink-0 cursor-pointer"
                         >
                           Send DM
                         </button>

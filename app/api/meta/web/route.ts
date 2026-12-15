@@ -59,7 +59,14 @@ export async function GET(req: NextRequest) {
       .order("updated_at", { ascending: false });
 
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
-    return NextResponse.json({ accounts: data || [] });
+    const seen = new Set<string>();
+    const deduped = (data || []).filter((row: any) => {
+      const key = String(row.meta_account_id || row.id);
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+    return NextResponse.json({ accounts: deduped });
   }
 
   const accountId = req.nextUrl.searchParams.get("account_id") || "";
@@ -125,6 +132,32 @@ export async function POST(req: NextRequest) {
 
   const action = String(body.action || "");
 
+  if (action === "cleanup_expired") {
+    const { data: rows } = await admin
+      .from("cloud_social_accounts")
+      .select("id, meta_access_token")
+      .eq("user_id", user.id)
+      .eq("platform", "instagram");
+    let removed = 0;
+    for (const row of rows || []) {
+      const tok = String(row.meta_access_token || "").trim();
+      let valid = false;
+      if (tok) {
+        try {
+          const check = await fetch(`${GRAPH_BASE}/me?fields=id&access_token=${encodeURIComponent(tok)}`).then((r) => r.json());
+          if (check && check.id && !check.error) valid = true;
+        } catch {
+          valid = false;
+        }
+      }
+      if (!valid) {
+        await admin.from("cloud_social_accounts").delete().eq("id", row.id).eq("user_id", user.id);
+        removed++;
+      }
+    }
+    return NextResponse.json({ ok: true, removed });
+  }
+
   if (action === "oauth_exchange") {
     const code = String(body.code || "").trim();
     if (!code) return NextResponse.json({ error: "Authorization code ausente" }, { status: 400 });
@@ -162,8 +195,11 @@ export async function POST(req: NextRequest) {
       // keep shortToken if exchange fallback is unavailable
     }
 
+    const discoveryFields =
+      "id,name,access_token,instagram_business_account{id,username,name,profile_picture_url,followers_count,media_count},connected_instagram_account{id,username,name,profile_picture_url,followers_count,media_count}";
+
     const pagesData = await fetch(
-      `${GRAPH_BASE}/me/accounts?fields=id,name,access_token,instagram_business_account{id,username,name,profile_picture_url,followers_count,media_count}&limit=50&access_token=${encodeURIComponent(longToken)}`
+      `${GRAPH_BASE}/me/accounts?fields=${encodeURIComponent(discoveryFields)}&limit=50&access_token=${encodeURIComponent(longToken)}`
     ).then((r) => r.json());
 
     if (pagesData.error) {
@@ -174,17 +210,108 @@ export async function POST(req: NextRequest) {
     }
 
     const pages: any[] = Array.isArray(pagesData.data) ? pagesData.data : [];
-    const connectedAccounts: any[] = [];
+    const candidates: Array<{
+      ig: any;
+      pageId: string;
+      pageName: string;
+      token: string;
+    }> = [];
+
+    const pushCandidate = (ig: any, pageId: string, pageName: string, tok: string) => {
+      if (!ig || !ig.id) return;
+      const igId = String(ig.id);
+      if (candidates.some((c) => String(c.ig.id) === igId)) return;
+      candidates.push({ ig, pageId, pageName, token: tok });
+    };
 
     for (const p of pages) {
-      const ig = p.instagram_business_account;
-      if (!ig || !ig.id) continue;
+      const pageTok = String(p.access_token || longToken);
+      let ig = p.instagram_business_account || p.connected_instagram_account;
+      if (!ig && p.id) {
+        try {
+          const pSub = await fetch(
+            `${GRAPH_BASE}/${encodeURIComponent(String(p.id))}?fields=${encodeURIComponent(discoveryFields)}&access_token=${encodeURIComponent(pageTok)}`
+          ).then((r) => r.json());
+          ig = pSub.instagram_business_account || pSub.connected_instagram_account;
+        } catch {
+          // ignore fallback error
+        }
+      }
+      pushCandidate(ig, String(p.id), String(p.name || ""), pageTok);
+    }
 
+    // Fallback via /me/businesses -> owned_pages & instagram_accounts
+    if (candidates.length === 0) {
+      try {
+        const bizRes = await fetch(
+          `${GRAPH_BASE}/me/businesses?fields=id,name&access_token=${encodeURIComponent(longToken)}`
+        ).then((r) => r.json());
+        const businesses: any[] = Array.isArray(bizRes.data) ? bizRes.data : [];
+        for (const b of businesses) {
+          if (!b.id) continue;
+          const ownedPagesRes = await fetch(
+            `${GRAPH_BASE}/${encodeURIComponent(String(b.id))}/owned_pages?fields=${encodeURIComponent(discoveryFields)}&limit=50&access_token=${encodeURIComponent(longToken)}`
+          ).then((r) => r.json());
+          for (const op of Array.isArray(ownedPagesRes.data) ? ownedPagesRes.data : []) {
+            const ig = op.instagram_business_account || op.connected_instagram_account;
+            pushCandidate(ig, String(op.id), String(op.name || b.name || ""), String(op.access_token || longToken));
+          }
+          if (candidates.length === 0) {
+            const bizIgRes = await fetch(
+              `${GRAPH_BASE}/${encodeURIComponent(String(b.id))}/instagram_accounts?fields=id,username,name,profile_picture_url,followers_count,media_count&access_token=${encodeURIComponent(longToken)}`
+            ).then((r) => r.json());
+            for (const ig of Array.isArray(bizIgRes.data) ? bizIgRes.data : []) {
+              pushCandidate(ig, String(b.id), String(b.name || "Business Portfolio"), longToken);
+            }
+          }
+        }
+      } catch {
+        // ignore business fallback errors
+      }
+    }
+
+    // Fallback via debug_token granular_scopes (Facebook Login for Business)
+    if (candidates.length === 0) {
+      try {
+        const appTok = `${META_APP_ID}|${META_APP_SECRET}`;
+        const dbg = await fetch(
+          `${GRAPH_BASE}/debug_token?input_token=${encodeURIComponent(longToken)}&access_token=${encodeURIComponent(appTok)}`
+        ).then((r) => r.json());
+        const dbgData = dbg.data || {};
+        const granularIds = new Set<string>();
+        if (dbgData.profile_id) granularIds.add(String(dbgData.profile_id));
+        for (const gs of Array.isArray(dbgData.granular_scopes) ? dbgData.granular_scopes : []) {
+          for (const tid of Array.isArray(gs.target_ids) ? gs.target_ids : []) {
+            granularIds.add(String(tid));
+          }
+        }
+        for (const gid of Array.from(granularIds)) {
+          try {
+            const gRes = await fetch(
+              `${GRAPH_BASE}/${encodeURIComponent(gid)}?fields=${encodeURIComponent(discoveryFields)}&access_token=${encodeURIComponent(longToken)}`
+            ).then((r) => r.json());
+            const ig = gRes.instagram_business_account || gRes.connected_instagram_account;
+            if (ig && ig.id) {
+              pushCandidate(ig, String(gRes.id || gid), String(gRes.name || ""), String(gRes.access_token || longToken));
+            }
+          } catch {
+            // ignore non-page target_id
+          }
+        }
+      } catch {
+        // ignore debug_token fallback
+      }
+    }
+
+    const connectedAccounts: any[] = [];
+
+    for (const item of candidates) {
+      const ig = item.ig;
       const igId = String(ig.id);
-      const pageId = String(p.id);
-      const tokenToSave = String(p.access_token || longToken);
+      const pageId = item.pageId;
+      const tokenToSave = item.token;
       const username = ig.username ? `@${String(ig.username).replace(/^@/, "")}` : igId;
-      const accountName = String(ig.name || p.name || username);
+      const accountName = String(ig.name || item.pageName || username);
       const avatarUrl = String(ig.profile_picture_url || "");
 
       const { data: existing } = await admin
@@ -217,7 +344,7 @@ export async function POST(req: NextRequest) {
       connectedAccounts.push({
         meta_account_id: igId,
         meta_page_id: pageId,
-        page_name: p.name,
+        page_name: item.pageName,
         username,
         account_name: accountName,
         followers_count: ig.followers_count || 0,
