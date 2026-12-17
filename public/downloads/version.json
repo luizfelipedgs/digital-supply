@@ -1,13 +1,13 @@
 {
-  "version": "2.8.1",
+  "version": "2.8.2",
   "release_date": "2026-12-17",
   "app_name": "Central DGS",
   "release_notes": [
-    "Carrossel Studio (Identidade Visual & Criação): Prévia 1080×1350 em tempo real com controle de tamanho da letra, alinhamento, Meu Logo (sem @) e 4 posições da marca (incluindo centralizado acima do título e topo direito).",
+    "Radar Viral Instagram (Reels, Posts & Carrosséis): Busca autenticada via conta secundária (Cookie / sessionid) com métricas reais (curtidas e comentários), mais resultados e visualização completa de slides com setas.",
+    "Passo Obrigatório no Radar Viral & Botão Adicionar via Cookie: Guia e bloqueio inteligente orientando a conexão de conta secundária em Minhas Páginas → Adicionar via Cookie para liberar o Radar Viral.",
+    "Carrossel Studio (Identidade Visual & Criação): Prévia 1080×1350 em tempo real com controle de tamanho da letra, alinhamento, Meu Logo (sem @) e 4 posições da marca.",
     "Revisão em Tempo Real + Recorte por Slide: Edite texto, troque o modelo do slide, reordene ou arraste/expanda/corte a foto de cada slide vendo o resultado instantaneamente.",
-    "Modelagem fiel & Imagens Automáticas: Leitura visual de slides de referência e busca automática de fotografias reais por slide.",
-    "Editor de Músicas & Biblioteca DGS: Filtro por estilo (Piano Emocional, Reflexão / Ambient, Motivacional e Oração / Espiritual), YouTube MP3 e marcador ▲.",
-    "Pastas Explorer & Progresso Padronizado: Abertura de pastas, mover/duplicar/excluir em lote com barra de progresso (0% a 100%) em toda a Central."
+    "Editor de Músicas, Pastas Explorer & Progresso Padronizado: Filtro por estilo, YouTube MP3, marcador ▲ e barra de progresso (0% a 100%) em toda a Central."
   ],
   "download_url": "https://digitalsupply.pro/downloads/Launcher_Central_DGS.exe",
   "launcher_url": "https://digitalsupply.pro/downloads/Launcher_Central_DGS.exe",
