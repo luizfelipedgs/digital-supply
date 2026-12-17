@@ -1,13 +1,13 @@
 {
-  "version": "2.8.0",
+  "version": "2.8.1",
   "release_date": "2026-12-17",
   "app_name": "Central DGS",
   "release_notes": [
-    "Menu lateral e visual renovados: Navegação reorganizada por Geral, Ferramentas e Comunidade com ícones padronizados.",
-    "Identidade Visual e Frases Studio: Prévia ao vivo 100% fiel ao arquivo final, marca-texto amarelo selecionável, até 5 fotos de fundo e transformação direta em Reels.",
-    "Editor de Músicas & Biblioteca DGS: Baixe MP3 direto do YouTube, marque o ponto de início com precisão (▲) e filtre faixas por estilo (Piano Emocional, Reflexão / Ambient, Motivacional e Oração / Espiritual).",
-    "Pastas, Telegram & Assistente Google: Navegação estilo Windows Explorer (abrir pasta, renomear, duplicar, selecionar tudo, mover em lote e baixar ZIP) + cards recolhíveis.",
-    "Janelas de Progresso e Confirmação Padronizadas: Todas as ações exibem barra de progresso (0% a 100%) e confirmação visual sem popups nativos do navegador."
+    "Carrossel Studio (Identidade Visual & Criação): Prévia 1080×1350 em tempo real com controle de tamanho da letra, alinhamento, Meu Logo (sem @) e 4 posições da marca (incluindo centralizado acima do título e topo direito).",
+    "Revisão em Tempo Real + Recorte por Slide: Edite texto, troque o modelo do slide, reordene ou arraste/expanda/corte a foto de cada slide vendo o resultado instantaneamente.",
+    "Modelagem fiel & Imagens Automáticas: Leitura visual de slides de referência e busca automática de fotografias reais por slide.",
+    "Editor de Músicas & Biblioteca DGS: Filtro por estilo (Piano Emocional, Reflexão / Ambient, Motivacional e Oração / Espiritual), YouTube MP3 e marcador ▲.",
+    "Pastas Explorer & Progresso Padronizado: Abertura de pastas, mover/duplicar/excluir em lote com barra de progresso (0% a 100%) em toda a Central."
   ],
   "download_url": "https://digitalsupply.pro/downloads/Launcher_Central_DGS.exe",
   "launcher_url": "https://digitalsupply.pro/downloads/Launcher_Central_DGS.exe",
