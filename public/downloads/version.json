@@ -1,13 +1,13 @@
 {
-  "version": "2.7.0",
-  "release_date": "2026-12-13",
+  "version": "2.8.0",
+  "release_date": "2026-12-17",
   "app_name": "Central DGS",
   "release_notes": [
-    "Estúdios DGS - Páginas & Marca: Cadastre suas páginas, @, logotipo, paleta, fontes e voz para manter consistência visual e de texto.",
-    "Frases Studio: Crie cards 4:5 (pretos, brancos ou com foto), gere em lote, extraia frases de prints via IA, converta em Reels 9:16 e agende.",
-    "Reels Studio (em ajustes finais): Editor vertical 9:16 com modelos, legenda gancho no topo e integração direta com biblioteca e Radar.",
-    "Carrossel Studio (em ajustes finais): Geração estruturada de carrosséis em lote/único e edição de slides com suporte a Gemini IA.",
-    "Pastas & Bot do Telegram 24h: Organize projetos em pastas e envie cards, carrosséis e vídeos direto para o seu Telegram em segundos."
+    "Menu lateral e visual renovados: Navegação reorganizada por Geral, Ferramentas e Comunidade com ícones padronizados.",
+    "Identidade Visual e Frases Studio: Prévia ao vivo 100% fiel ao arquivo final, marca-texto amarelo selecionável, até 5 fotos de fundo e transformação direta em Reels.",
+    "Editor de Músicas & Biblioteca DGS: Baixe MP3 direto do YouTube, marque o ponto de início com precisão (▲) e filtre faixas por estilo (Piano Emocional, Reflexão / Ambient, Motivacional e Oração / Espiritual).",
+    "Pastas, Telegram & Assistente Google: Navegação estilo Windows Explorer (abrir pasta, renomear, duplicar, selecionar tudo, mover em lote e baixar ZIP) + cards recolhíveis.",
+    "Janelas de Progresso e Confirmação Padronizadas: Todas as ações exibem barra de progresso (0% a 100%) e confirmação visual sem popups nativos do navegador."
   ],
   "download_url": "https://digitalsupply.pro/downloads/Launcher_Central_DGS.exe",
   "launcher_url": "https://digitalsupply.pro/downloads/Launcher_Central_DGS.exe",
