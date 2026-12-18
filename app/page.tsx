@@ -353,7 +353,10 @@ export default function LandingPage() {
             <Logo size={20} />
             <span className="text-neutral-500 text-xs">Digital Supply</span>
           </div>
-          <span className="text-neutral-600 text-xs">© 2026 Digital Supply. Todos os direitos reservados.</span>
+          <div className="text-neutral-600 text-xs text-center sm:text-right">
+            <div>© 2026 Digital Supply — 41.510.342 LUIZ FELIPE DA SILVA</div>
+            <div>CNPJ: 41.510.342/0001-39 • Todos os direitos reservados.</div>
+          </div>
         </div>
       </footer>
     </div>

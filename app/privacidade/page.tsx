@@ -66,7 +66,8 @@ export default function PrivacidadePage() {
           <h2 className="text-lg font-bold text-white">5. Contato e Encarregado de Dados (DPO)</h2>
           <p>Para dúvidas, esclarecimentos ou exercício dos seus direitos de privacidade, entre em contato com nosso responsável de proteção de dados:</p>
           <p className="font-mono text-xs text-lime-400">
-            Digital Supply Oficial<br />
+            Digital Supply Oficial — 41.510.342 LUIZ FELIPE DA SILVA<br />
+            CNPJ: 41.510.342/0001-39<br />
             E-mail de Contato: dgsluizfelipe@gmail.com<br />
             Suporte: https://digitalsupply.pro
           </p>

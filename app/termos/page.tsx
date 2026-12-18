@@ -54,7 +54,8 @@ export default function TermosPage() {
           <h2 className="text-lg font-bold text-white">5. Contato e Suporte</h2>
           <p>Para dúvidas sobre estes Termos de Uso ou suporte técnico, entre em contato:</p>
           <p className="font-mono text-xs text-lime-400">
-            Digital Supply<br />
+            Digital Supply — 41.510.342 LUIZ FELIPE DA SILVA<br />
+            CNPJ: 41.510.342/0001-39<br />
             E-mail: dgsluizfelipe@gmail.com<br />
             Website: https://digitalsupply.pro
           </p>
