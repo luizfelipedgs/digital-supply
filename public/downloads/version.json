@@ -1,13 +1,13 @@
 {
-  "version": "2.8.2",
-  "release_date": "2026-12-17",
+  "version": "2.8.3",
+  "release_date": "2026-12-21",
   "app_name": "Central DGS",
   "release_notes": [
-    "Radar Viral Instagram (Reels, Posts & Carrosséis): Busca autenticada via conta secundária (Cookie / sessionid) com métricas reais (curtidas e comentários), mais resultados e visualização completa de slides com setas.",
-    "Passo Obrigatório no Radar Viral & Botão Adicionar via Cookie: Guia e bloqueio inteligente orientando a conexão de conta secundária em Minhas Páginas → Adicionar via Cookie para liberar o Radar Viral.",
-    "Carrossel Studio (Identidade Visual & Criação): Prévia 1080×1350 em tempo real com controle de tamanho da letra, alinhamento, Meu Logo (sem @) e 4 posições da marca.",
-    "Revisão em Tempo Real + Recorte por Slide: Edite texto, troque o modelo do slide, reordene ou arraste/expanda/corte a foto de cada slide vendo o resultado instantaneamente.",
-    "Editor de Músicas, Pastas Explorer & Progresso Padronizado: Filtro por estilo, YouTube MP3, marcador ▲ e barra de progresso (0% a 100%) em toda a Central."
+    "Frases para Reels (Padrão 15s): Conversão de cards de frases para Reels agora vem com padrão de 15 segundos na Central e no Bot do Telegram.",
+    "Geração de Frases muito mais rápida no Telegram: Motor de renderização persistente (pré-aquecido) reduzindo o tempo de criação de cada card para menos de 1 segundo após a primeira arte.",
+    "Radar Viral Instagram (Reels, Posts & Carrosséis): Busca autenticada via conta secundária (Cookie / sessionid) com métricas reais, mais resultados, player MP4 corrigido e passo obrigatório de conexão.",
+    "Carrossel Studio & Revisão em Tempo Real: Prévia 1080×1350 em tempo real, recorte/zoom por slide, Meu Logo (sem @) e 4 posições da marca.",
+    "Editor de Músicas, Pastas Explorer & Progresso Padronizado: Filtro por estilo, YouTube MP3, marcador ▲ e barra de progresso (0% a 100%)."
   ],
   "download_url": "https://digitalsupply.pro/downloads/Launcher_Central_DGS.exe",
   "launcher_url": "https://digitalsupply.pro/downloads/Launcher_Central_DGS.exe",
