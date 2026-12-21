@@ -1,26 +1,33 @@
 import { NextResponse } from "next/server";
+import fs from "fs";
+import path from "path";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export async function GET() {
-  const versionData = {
-    version: "2.7.0",
-    release_date: "2026-12-13",
+  let versionData: Record<string, unknown> = {
+    version: "2.8.3",
+    release_date: "2026-12-21",
     app_name: "Central DGS",
-    release_notes: [
-      "Estúdios DGS - Páginas & Marca: Cadastre suas páginas, @, logotipo, paleta, fontes e voz para manter consistência visual e de texto.",
-      "Frases Studio: Crie cards 4:5 (pretos, brancos ou com foto), gere em lote, extraia frases de prints via IA, converta em Reels 9:16 e agende.",
-      "Reels Studio (em ajustes finais): Editor vertical 9:16 com modelos, legenda gancho no topo e integração direta com biblioteca e Radar.",
-      "Carrossel Studio (em ajustes finais): Geração estruturada de carrosséis em lote/único e edição de slides com suporte a Gemini IA.",
-      "Pastas & Bot do Telegram 24h: Organize projetos em pastas e envie cards, carrosséis e vídeos direto para o seu Telegram em segundos."
-    ],
+    release_notes: [],
     download_url: "https://digitalsupply.pro/downloads/Launcher_Central_DGS.exe",
     launcher_url: "https://digitalsupply.pro/downloads/Launcher_Central_DGS.exe",
     core_url: "https://digitalsupply.pro/downloads/Central_DGS_Core.zip",
     patch_url: "https://digitalsupply.pro/downloads/Central_DGS_Patch.zip",
-    min_compatible_version: "2.0.0"
+    min_compatible_version: "2.0.0",
   };
+
+  try {
+    const versionJsonPath = path.join(process.cwd(), "public", "downloads", "version.json");
+    const raw = fs.readFileSync(versionJsonPath, "utf-8");
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed === "object") {
+      versionData = parsed;
+    }
+  } catch {
+    // fallback estático acima caso o arquivo não seja encontrado
+  }
 
   return NextResponse.json(versionData, {
     headers: {
