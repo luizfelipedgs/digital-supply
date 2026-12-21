@@ -1,13 +1,12 @@
 {
-  "version": "2.8.3",
+  "version": "2.8.4",
   "release_date": "2026-12-21",
   "app_name": "Central DGS",
   "release_notes": [
-    "Frases para Reels (Padrão 15s): Conversão de cards de frases para Reels agora vem com padrão de 15 segundos na Central e no Bot do Telegram.",
-    "Geração de Frases muito mais rápida no Telegram: Motor de renderização persistente (pré-aquecido) reduzindo o tempo de criação de cada card para menos de 1 segundo após a primeira arte.",
-    "Radar Viral Instagram (Reels, Posts & Carrosséis): Busca autenticada via conta secundária (Cookie / sessionid) com métricas reais, mais resultados, player MP4 corrigido e passo obrigatório de conexão.",
-    "Carrossel Studio & Revisão em Tempo Real: Prévia 1080×1350 em tempo real, recorte/zoom por slide, Meu Logo (sem @) e 4 posições da marca.",
-    "Editor de Músicas, Pastas Explorer & Progresso Padronizado: Filtro por estilo, YouTube MP3, marcador ▲ e barra de progresso (0% a 100%)."
+    "Editor de Músicas (Layout & Player): Corrigida a sobreposição entre o player de áudio e a lista de músicas em telas menores, e ativado streaming HTTP 206 (Range) para carregamento instantâneo dos vídeos no player.",
+    "Filtro Anti-Duplicidade: Processamento agora roda em segundo plano sem travar o servidor, com suporte seguro a vídeos grandes (70MB+) e áudio AAC estável.",
+    "Frases para Reels (15s) & Telegram Rápido: Padrão de 15 segundos e geração de cards no Telegram com renderizador persistente.",
+    "Radar Viral Instagram & Carrossel Studio: Busca autenticada por Cookie/Token, prévia 1080×1350 em tempo real e recorte por slide."
   ],
   "download_url": "https://digitalsupply.pro/downloads/Launcher_Central_DGS.exe",
   "launcher_url": "https://digitalsupply.pro/downloads/Launcher_Central_DGS.exe",
