@@ -1,6 +1,6 @@
 {
-  "version": "2.9.27",
-  "release_date": "2026-12-25",
+  "version": "2.9.28",
+  "release_date": "2026-12-26",
   "app_name": "Central DGS",
   "release_notes": [
     "Editor de Músicas (Layout & Player): Corrigida a sobreposição entre o player de áudio e a lista de músicas em telas menores, e ativado streaming HTTP 206 (Range) para carregamento instantâneo dos vídeos no player.",
