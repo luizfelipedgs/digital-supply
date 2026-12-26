@@ -1,7 +1,3 @@
-﻿# ==============================================================================
-# Central DGS Web/Mobile (PWA) - Instalador Rápido na VPS Windows (Kamatera)
-# Baixa apenas o pacote oficial (~1 MB), sem precisar copiar a pasta de 7 GB!
-# ==============================================================================
 $ErrorActionPreference = "Stop"
 
 $AppDir = "C:\CentralDGS"
@@ -10,18 +6,34 @@ Set-Location $AppDir
 
 Write-Host "=== 1. Baixando Central DGS Oficial (~0.84 MB) ===" -ForegroundColor Cyan
 $CoreZip = "$AppDir\Central_DGS_Core.zip"
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
 Invoke-WebRequest -Uri "https://digitalsupply.pro/downloads/Central_DGS_Core.zip" -OutFile $CoreZip -UseBasicParsing
 Expand-Archive -Path $CoreZip -DestinationPath $AppDir -Force
 Remove-Item $CoreZip -Force -ErrorAction SilentlyContinue
 
-Write-Host "=== 2. Verificando Python 3.11 e FFmpeg ===" -ForegroundColor Cyan
+Write-Host "=== 2. Instalando Python 3.11 e FFmpeg (sem winget) ===" -ForegroundColor Cyan
 if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
-    winget install -e --id Python.Python.3.11 --accept-package-agreements --accept-source-agreements
+    $PyExe = "$env:TEMP\python-3.11.9-amd64.exe"
+    Write-Host "Baixando Python 3.11.9..."
+    Invoke-WebRequest -Uri "https://www.python.org/ftp/python/3.11.9/python-3.11.9-amd64.exe" -OutFile $PyExe -UseBasicParsing
+    Start-Process -FilePath $PyExe -ArgumentList "/quiet InstallAllUsers=1 PrependPath=1 Include_test=0" -Wait
+    Remove-Item $PyExe -Force -ErrorAction SilentlyContinue
     $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
 }
+
 if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
-    winget install -e --id Gyan.FFmpeg --accept-package-agreements --accept-source-agreements
-    $env:Path = [System.Environment]::GetEnvironmentVariable("Path","Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path","User")
+    $FfZip = "$env:TEMP\ffmpeg.zip"
+    $FfDir = "C:\ffmpeg"
+    Write-Host "Baixando FFmpeg..."
+    Invoke-WebRequest -Uri "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip" -OutFile $FfZip -UseBasicParsing
+    Expand-Archive -Path $FfZip -DestinationPath $FfDir -Force
+    $BinDir = (Get-ChildItem -Path $FfDir -Recurse -Filter "ffmpeg.exe" | Select-Object -First 1).DirectoryName
+    $MachPath = [System.Environment]::GetEnvironmentVariable("Path","Machine")
+    if ($MachPath -notlike "*$BinDir*") {
+        [System.Environment]::SetEnvironmentVariable("Path", "$MachPath;$BinDir", "Machine")
+    }
+    $env:Path = "$env:Path;$BinDir"
+    Remove-Item $FfZip -Force -ErrorAction SilentlyContinue
 }
 
 Write-Host "=== 3. Instalando dependencias Python e Playwright Chromium ===" -ForegroundColor Cyan
